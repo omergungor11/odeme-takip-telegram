@@ -1,0 +1,54 @@
+<%- include('partials-head') %>
+
+<h1 class="text-2xl font-semibold mb-6">Panel</h1>
+
+<div class="grid grid-cols-2 gap-3 sm:gap-4 mb-8">
+  <div class="bg-white rounded-xl shadow p-4 sm:p-5">
+    <div class="text-xs sm:text-sm text-slate-500">Bekleyen toplam tutar</div>
+    <div class="text-xl sm:text-2xl font-semibold mt-1"><%= totals.pending_total.toFixed(2) %> ₺</div>
+  </div>
+  <div class="bg-white rounded-xl shadow p-4 sm:p-5 <%= totals.overdue_total > 0 ? 'ring-1 ring-red-300' : '' %>">
+    <div class="text-xs sm:text-sm text-slate-500">Geciken tutar</div>
+    <div class="text-xl sm:text-2xl font-semibold mt-1 <%= totals.overdue_total > 0 ? 'text-red-600' : '' %>"><%= totals.overdue_total.toFixed(2) %> ₺</div>
+  </div>
+</div>
+
+<div class="mb-8">
+  <h2 class="text-lg font-semibold mb-3 text-red-700">Gecikmiş Ödemeler</h2>
+  <% if (overdue.length === 0) { %>
+    <p class="text-slate-500 text-sm">Gecikmiş ödeme yok.</p>
+  <% } else { %>
+  <div class="bg-white rounded-xl shadow divide-y">
+    <% overdue.forEach(i => { %>
+    <a href="/payments/<%= i.payment_id %>" class="flex justify-between items-center gap-3 px-4 py-3 hover:bg-slate-50">
+      <div class="min-w-0">
+        <div class="font-medium truncate"><%= i.title %> <span class="text-xs text-slate-400">(<%= TYPE_LABELS[i.type] %>)</span></div>
+        <div class="text-xs text-red-600">Vade: <%= i.due_date %> — Taksit #<%= i.seq %></div>
+      </div>
+      <div class="font-semibold shrink-0"><%= i.amount.toFixed(2) %> ₺</div>
+    </a>
+    <% }) %>
+  </div>
+  <% } %>
+</div>
+
+<div>
+  <h2 class="text-lg font-semibold mb-3">Önümüzdeki 7 Gün</h2>
+  <% if (upcoming.length === 0) { %>
+    <p class="text-slate-500 text-sm">Önümüzdeki 7 günde vadesi gelen ödeme yok.</p>
+  <% } else { %>
+  <div class="bg-white rounded-xl shadow divide-y">
+    <% upcoming.forEach(i => { %>
+    <a href="/payments/<%= i.payment_id %>" class="flex justify-between items-center gap-3 px-4 py-3 hover:bg-slate-50">
+      <div class="min-w-0">
+        <div class="font-medium truncate"><%= i.title %> <span class="text-xs text-slate-400">(<%= TYPE_LABELS[i.type] %>)</span></div>
+        <div class="text-xs text-slate-500">Vade: <%= i.due_date %> — Taksit #<%= i.seq %></div>
+      </div>
+      <div class="font-semibold shrink-0"><%= i.amount.toFixed(2) %> ₺</div>
+    </a>
+    <% }) %>
+  </div>
+  <% } %>
+</div>
+
+<%- include('partials-foot') %>

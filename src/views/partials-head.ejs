@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💰</text></svg>" />
+  <title>Ödeme Takip</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+  <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+  <nav class="bg-slate-900 text-white sticky top-0 z-10 shadow-md">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-4 sm:gap-6 overflow-x-auto text-sm scrollbar-none">
+        <a href="/" class="font-semibold text-base sm:text-lg whitespace-nowrap">💰 Ödeme Takip</a>
+        <a href="/" class="text-slate-300 hover:text-white whitespace-nowrap">Panel</a>
+        <a href="/payments" class="text-slate-300 hover:text-white whitespace-nowrap">Ödemeler</a>
+        <a href="/settings" class="text-slate-300 hover:text-white whitespace-nowrap">Ayarlar</a>
+      </div>
+      <div class="flex items-center gap-3 text-sm shrink-0">
+        <span class="text-slate-400 hidden sm:inline"><%= currentUser %></span>
+        <form method="POST" action="/logout"><button class="text-slate-300 hover:text-white">Çıkış</button></form>
+      </div>
+    </div>
+  </nav>
+  <% } %>
+  <main class="max-w-5xl mx-auto p-4 sm:p-6">

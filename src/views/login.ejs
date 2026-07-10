@@ -1,0 +1,21 @@
+<%- include('partials-head') %>
+
+<div class="max-w-sm mx-auto mt-20 bg-white p-8 rounded-xl shadow">
+  <h1 class="text-xl font-semibold mb-6 text-center">Ödeme Takip — Giriş</h1>
+  <% if (error) { %>
+    <div class="bg-red-50 text-red-700 text-sm rounded p-3 mb-4"><%= error %></div>
+  <% } %>
+  <form method="POST" action="/login" class="space-y-4">
+    <div>
+      <label class="block text-sm mb-1">Kullanıcı adı</label>
+      <input name="username" class="w-full border rounded px-3 py-2" required autofocus />
+    </div>
+    <div>
+      <label class="block text-sm mb-1">Şifre</label>
+      <input type="password" name="password" class="w-full border rounded px-3 py-2" required />
+    </div>
+    <button class="w-full bg-slate-900 text-white rounded py-2 font-medium">Giriş yap</button>
+  </form>
+</div>
+
+<%- include('partials-foot') %>

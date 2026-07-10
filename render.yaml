@@ -1,0 +1,23 @@
+# Render.com servis tanımı.
+# ONEMLI: SQLite verisinin kalici olmasi icin bir Persistent Disk gerekir.
+# Render'da Persistent Disk sadece ucretli (Starter ve uzeri) planlarda mevcuttur.
+# Free planda disk eklenemez; container her yeniden baslatmada/deploy'da sifirlanir
+# ve veritabani dosyasi kaybolur. Demo/gecici kullanim disinda free plan ONERILMEZ.
+services:
+  - type: web
+    name: odeme-takip
+    env: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+    disk:
+      name: odeme-takip-data
+      mountPath: /opt/render/project/src/data
+      sizeGB: 1

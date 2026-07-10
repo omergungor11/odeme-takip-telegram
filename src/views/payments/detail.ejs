@@ -1,0 +1,52 @@
+<%- include('../partials-head') %>
+
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+  <h1 class="text-2xl font-semibold break-words"><%= payment.title %></h1>
+  <div class="flex items-center gap-4 shrink-0">
+    <a href="/payments/<%= payment.id %>/edit" class="text-slate-600 text-sm hover:underline">Düzenle</a>
+    <form method="POST" action="/payments/<%= payment.id %>/delete" onsubmit="return confirm(<%- JSON.stringify(
+      paidCount > 0
+        ? `DİKKAT: Bu ödemenin ${paidCount} adet ödenmiş taksiti var (toplam ${paidTotal.toFixed(2)} ₺). Silersen bu ödeme geçmişi tamamen kaybolur. Devam edilsin mi?`
+        : 'Bu ödeme ve tüm taksitleri silinsin mi?'
+    ) %>)">
+      <button class="text-red-600 text-sm hover:underline">Sil</button>
+    </form>
+  </div>
+</div>
+<div class="text-sm text-slate-500 mb-6">
+  <%= TYPE_LABELS[payment.type] %>
+  <% if (payment.vendor) { %> — <%= payment.vendor %><% } %>
+  <% if (meta.bank) { %> — Banka: <%= meta.bank %><% } %>
+  <% if (meta.check_number) { %> — Çek No: <%= meta.check_number %><% } %>
+</div>
+
+<% if (payment.description) { %>
+  <p class="text-sm text-slate-600 mb-6"><%= payment.description %></p>
+<% } %>
+
+<div class="bg-white rounded-xl shadow divide-y">
+  <% installments.forEach(i => { %>
+  <div class="flex flex-wrap justify-between items-center gap-3 px-4 py-3">
+    <div class="min-w-0">
+      <div class="font-medium">Taksit #<%= i.seq %> — <%= i.amount.toFixed(2) %> ₺</div>
+      <div class="text-xs <%= i.status === 'pending' && i.due_date < today ? 'text-red-600' : 'text-slate-500' %>">
+        Vade: <%= i.due_date %>
+        <% if (i.status === 'paid') { %> — <span class="text-emerald-600">Ödendi (<%= i.paid_at %>)</span><% } %>
+      </div>
+    </div>
+    <% if (i.status === 'pending') { %>
+      <form method="POST" action="/installments/<%= i.id %>/pay" class="shrink-0">
+        <button class="bg-emerald-600 text-white rounded px-3 py-1.5 text-sm min-h-[38px]">Ödendi işaretle</button>
+      </form>
+    <% } else { %>
+      <form method="POST" action="/installments/<%= i.id %>/unpay" class="shrink-0">
+        <button class="border rounded px-3 py-1.5 text-sm text-slate-600 min-h-[38px]">Geri al</button>
+      </form>
+    <% } %>
+  </div>
+  <% }) %>
+</div>
+
+<p class="mt-6"><a href="/payments" class="text-sm text-slate-500 hover:underline">&larr; Ödeme listesine dön</a></p>
+
+<%- include('../partials-foot') %>

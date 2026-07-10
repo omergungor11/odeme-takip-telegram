@@ -1,0 +1,94 @@
+<%- include('../partials-head') %>
+
+<%
+  const isEdit = !!payment;
+  const p = payment || {};
+%>
+
+<h1 class="text-2xl font-semibold mb-6"><%= isEdit ? 'Ödemeyi Düzenle' : 'Yeni Ödeme' %></h1>
+
+<% if (error) { %>
+  <div class="bg-red-50 text-red-700 text-sm rounded p-3 mb-4"><%= error %></div>
+<% } %>
+
+<% if (isEdit && hasPaid) { %>
+  <div class="bg-amber-50 text-amber-700 text-sm rounded p-3 mb-4">
+    Bu ödemenin ödenmiş taksitleri var, bu yüzden tutar / taksit sayısı / ilk vade tarihi değiştirilemiyor.
+    Sadece başlık, firma ve açıklama bilgilerini güncelleyebilirsin.
+  </div>
+<% } %>
+
+<form method="POST" action="<%= isEdit ? '/payments/' + payment.id + '/edit' : '/payments' %>" class="bg-white rounded-xl shadow p-4 sm:p-6 space-y-4 max-w-xl">
+  <div>
+    <label class="block text-sm mb-1">Ödeme Türü</label>
+    <select name="type" id="type" class="w-full border rounded px-3 py-2" onchange="toggleFields()" required <%= isEdit && hasPaid ? 'disabled' : '' %>>
+      <option value="kredi_karti" <%= p.type === 'kredi_karti' ? 'selected' : '' %>>Kredi Kartı</option>
+      <option value="cek" <%= p.type === 'cek' ? 'selected' : '' %>>Çek</option>
+      <option value="elden" <%= p.type === 'elden' ? 'selected' : '' %>>Elden Ödeme</option>
+      <option value="diger" <%= p.type === 'diger' ? 'selected' : '' %>>Diğer</option>
+    </select>
+    <% if (isEdit && hasPaid) { %><input type="hidden" name="type" value="<%= p.type %>" /><% } %>
+  </div>
+
+  <div>
+    <label class="block text-sm mb-1">Başlık</label>
+    <input name="title" value="<%= p.title || '' %>" class="w-full border rounded px-3 py-2" placeholder="Örn: Ofis kirası, Tedarikçi X" required />
+  </div>
+
+  <div>
+    <label class="block text-sm mb-1">Kime / Firma (opsiyonel)</label>
+    <input name="vendor" value="<%= p.vendor || '' %>" class="w-full border rounded px-3 py-2" />
+  </div>
+
+  <div id="bank-field">
+    <label class="block text-sm mb-1">Banka</label>
+    <input name="bank" value="<%= meta.bank || '' %>" class="w-full border rounded px-3 py-2" />
+  </div>
+
+  <div id="check-field" class="hidden">
+    <label class="block text-sm mb-1">Çek No</label>
+    <input name="check_number" value="<%= meta.check_number || '' %>" class="w-full border rounded px-3 py-2" />
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div>
+      <label class="block text-sm mb-1">Toplam Tutar (₺)</label>
+      <input type="number" step="0.01" name="total_amount" value="<%= p.total_amount || '' %>" class="w-full border rounded px-3 py-2" required <%= isEdit && hasPaid ? 'disabled' : '' %> />
+    </div>
+    <div>
+      <label class="block text-sm mb-1">Taksit Sayısı</label>
+      <input type="number" min="1" name="installment_count" value="<%= typeof installmentCount !== 'undefined' && installmentCount ? installmentCount : 1 %>" class="w-full border rounded px-3 py-2" <%= isEdit && hasPaid ? 'disabled' : '' %> />
+    </div>
+  </div>
+  <% if (isEdit && hasPaid) { %>
+    <input type="hidden" name="total_amount" value="<%= p.total_amount %>" />
+    <input type="hidden" name="installment_count" value="<%= installmentCount %>" />
+  <% } %>
+
+  <div>
+    <label class="block text-sm mb-1">İlk Vade Tarihi</label>
+    <input type="date" name="first_due_date" value="<%= firstInstallment ? firstInstallment.due_date : '' %>" class="w-full border rounded px-3 py-2" required <%= isEdit && hasPaid ? 'disabled' : '' %> />
+    <% if (isEdit && hasPaid) { %><input type="hidden" name="first_due_date" value="<%= firstInstallment.due_date %>" /><% } %>
+  </div>
+
+  <div>
+    <label class="block text-sm mb-1">Açıklama</label>
+    <textarea name="description" class="w-full border rounded px-3 py-2" rows="2"><%= p.description || '' %></textarea>
+  </div>
+
+  <div class="flex items-center gap-3">
+    <button class="bg-slate-900 text-white rounded px-4 py-2 font-medium"><%= isEdit ? 'Güncelle' : 'Kaydet' %></button>
+    <a href="<%= isEdit ? '/payments/' + payment.id : '/payments' %>" class="text-sm text-slate-500 hover:underline">İptal</a>
+  </div>
+</form>
+
+<script>
+  function toggleFields() {
+    const type = document.getElementById('type').value;
+    document.getElementById('bank-field').classList.toggle('hidden', !(type === 'kredi_karti' || type === 'cek'));
+    document.getElementById('check-field').classList.toggle('hidden', type !== 'cek');
+  }
+  toggleFields();
+</script>
+
+<%- include('../partials-foot') %>

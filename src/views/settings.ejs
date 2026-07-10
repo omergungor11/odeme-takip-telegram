@@ -1,0 +1,50 @@
+<%- include('partials-head') %>
+
+<h1 class="text-2xl font-semibold mb-6">Ayarlar</h1>
+
+<% if (message) { %>
+  <div class="bg-emerald-50 text-emerald-700 text-sm rounded p-3 mb-4"><%= message %></div>
+<% } %>
+
+<div class="bg-white rounded-xl shadow p-4 sm:p-6 max-w-xl space-y-6">
+  <form method="POST" action="/settings" class="space-y-4">
+    <div>
+      <label class="block text-sm mb-1">Hatırlatma günleri (vadeden kaç gün önce, virgülle ayır)</label>
+      <input name="days_before" value="<%= settings.days_before %>" class="w-full border rounded px-3 py-2" placeholder="3,1,0" />
+      <p class="text-xs text-slate-500 mt-1">Örn: "3,1,0" → vadeden 3 gün önce, 1 gün önce ve vade günü bildirim gönderilir.</p>
+    </div>
+    <div>
+      <label class="block text-sm mb-1">Telegram Chat ID</label>
+      <input name="telegram_chat_id" value="<%= settings.telegram_chat_id || '' %>" class="w-full border rounded px-3 py-2" placeholder="Örn: 123456789 veya -100123456789 (grup)" />
+      <p class="text-xs text-slate-500 mt-1">
+        Bot token'ı <code>.env</code> dosyasındaki <code>TELEGRAM_BOT_TOKEN</code> ile ayarlanır.
+        Chat ID'yi öğrenmek için botunuza bir mesaj gönderip
+        <code>https://api.telegram.org/bot&lt;TOKEN&gt;/getUpdates</code> adresini ziyaret edin.
+      </p>
+    </div>
+    <button class="bg-slate-900 text-white rounded px-4 py-2 font-medium">Kaydet</button>
+  </form>
+
+  <div class="border-t pt-4 space-y-4">
+    <div>
+      <form method="POST" action="/settings/test-reminder">
+        <button class="border rounded px-4 py-2 text-sm font-medium">Vade hatırlatmayı şimdi test et</button>
+      </form>
+      <p class="text-xs text-slate-500 mt-1">Ayarlanan gün eşiklerine (varsayılan 3/1/0 gün önce) uyan taksitler için tekil bildirim gönderir.</p>
+    </div>
+    <div>
+      <form method="POST" action="/settings/test-daily-digest">
+        <button class="border rounded px-4 py-2 text-sm font-medium">Günlük özeti şimdi gönder</button>
+      </form>
+      <p class="text-xs text-slate-500 mt-1">"Bugünün Ödemeleri / Geciken Ödemeler / Bu Haftanın Ödemeleri" özetini hemen gönderir. Her gün 08:00'de otomatik çalışır.</p>
+    </div>
+    <div>
+      <form method="POST" action="/settings/test-weekly-digest">
+        <button class="border rounded px-4 py-2 text-sm font-medium">Haftalık planı şimdi gönder</button>
+      </form>
+      <p class="text-xs text-slate-500 mt-1">Bu haftanın tüm vadelerini gün gün listeler. Her Pazartesi 08:15'te otomatik çalışır.</p>
+    </div>
+  </div>
+</div>
+
+<%- include('partials-foot') %>

@@ -1,0 +1,49 @@
+<%- include('../partials-head') %>
+
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+  <h1 class="text-2xl font-semibold">Ödemeler</h1>
+  <a href="/payments/new" class="bg-slate-900 text-white rounded px-4 py-2 text-sm font-medium text-center">+ Yeni Ödeme</a>
+</div>
+
+<form class="flex flex-wrap items-center gap-3 mb-4 text-sm">
+  <select name="type" class="border rounded px-2 py-2" onchange="this.form.submit()">
+    <option value="">Tüm türler</option>
+    <option value="kredi_karti" <%= filters.type === 'kredi_karti' ? 'selected' : '' %>>Kredi Kartı</option>
+    <option value="cek" <%= filters.type === 'cek' ? 'selected' : '' %>>Çek</option>
+    <option value="elden" <%= filters.type === 'elden' ? 'selected' : '' %>>Elden</option>
+    <option value="diger" <%= filters.type === 'diger' ? 'selected' : '' %>>Diğer</option>
+  </select>
+  <select name="status" class="border rounded px-2 py-2" onchange="this.form.submit()">
+    <option value="">Tüm durumlar</option>
+    <option value="open" <%= filters.status === 'open' ? 'selected' : '' %>>Açık (bekleyen var)</option>
+    <option value="closed" <%= filters.status === 'closed' ? 'selected' : '' %>>Tamamlandı</option>
+  </select>
+  <a href="/payments/export.csv?type=<%= filters.type || '' %>&status=<%= filters.status || '' %>"
+     class="ml-auto border rounded px-3 py-2 text-slate-600 hover:bg-slate-50 flex items-center gap-1.5">
+    ⬇ Excel'e Aktar
+  </a>
+</form>
+
+<div class="bg-white rounded-xl shadow divide-y">
+  <% if (payments.length === 0) { %>
+    <p class="p-6 text-slate-500 text-sm">Henüz ödeme eklenmemiş.</p>
+  <% } %>
+  <% payments.forEach(p => { %>
+  <a href="/payments/<%= p.id %>" class="flex justify-between items-center gap-3 px-4 py-3 hover:bg-slate-50">
+    <div class="min-w-0">
+      <div class="font-medium truncate"><%= p.title %> <span class="text-xs text-slate-400">(<%= TYPE_LABELS[p.type] %>)</span></div>
+      <div class="text-xs text-slate-500 truncate">
+        <%= p.vendor || '' %>
+        <% if (p.pending_count > 0) { %>
+          — <%= p.pending_count %>/<%= p.total_count %> taksit bekliyor, sıradaki: <%= p.next_due %>
+        <% } else { %>
+          — tamamlandı
+        <% } %>
+      </div>
+    </div>
+    <div class="font-semibold shrink-0"><%= p.total_amount.toFixed(2) %> ₺</div>
+  </a>
+  <% }) %>
+</div>
+
+<%- include('../partials-foot') %>
